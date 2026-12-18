@@ -1,0 +1,22 @@
+name: OliveKLM offline validation
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install numpy pytest "transformers>=4.51,<5" tokenizers safetensors pyyaml triton
+      - run: python -m pytest tests/test_olive_ngram_memory.py research/oliveklm/test_corpus_pipeline.py research/oliveklm/test_kernel_equivalence.py research/oliveklm/test_checkpoint_comparison.py -v --junitxml=oliveklm-tests.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oliveklm-offline-tests
+          path: oliveklm-tests.xml

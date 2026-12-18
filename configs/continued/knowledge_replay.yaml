@@ -1,0 +1,17 @@
+# Native MiniModel checkpoint and native tokenized corpora only.
+extends: ../pretrain/_base.yaml
+run_name: knowledge-replay
+model:
+  template: null
+  checkpoint: runs/base/model
+data:
+  train: null
+  eval: data/tokenized/knowledge-val
+  mixture:
+    - {path: data/tokenized/knowledge, weight: 0.7}
+    - {path: data/tokenized/original, weight: 0.3}
+training:
+  lr: 5.0e-5
+  seq_len: 128
+  batch_size: 16
+  max_steps: 10000
